@@ -75,7 +75,7 @@ jobs:
             -e APP_ENV=production -e APP_DEBUG=false -e APP_URL=http://localhost:8080 \
             -e "APP_KEY=base64:$(openssl rand -base64 32)" -e LOG_CHANNEL=stderr \
             -e CACHE_DRIVER=file -e SESSION_DRIVER=file -e QUEUE_CONNECTION=sync portfolio:test
-          curl --retry 12 --retry-connrefused --retry-delay 2 -fsS http://localhost:8080/pl -o /dev/null
+          curl --retry 12 --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://localhost:8080/pl -o /dev/null
           scripts/healthcheck.sh ci
           npm run test:browser -- --timeout=90000
 
