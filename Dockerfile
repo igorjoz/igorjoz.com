@@ -57,6 +57,7 @@ RUN composer install \
         storage/logs \
     && chown -R www-data:www-data bootstrap/cache storage
 
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/entrypoint.sh /usr/local/bin/project-entrypoint
 RUN chmod +x /usr/local/bin/project-entrypoint
 

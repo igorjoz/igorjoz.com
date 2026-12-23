@@ -4,6 +4,12 @@ set -Eeuo pipefail
 
 cd /var/www/html
 
+if [[ "${APP_ENV:-}" == production ]]; then
+    : "${APP_KEY:?Production requires APP_KEY}"
+    [[ -L public/storage ]] || php artisan storage:link
+    exec "$@"
+fi
+
 if [[ ! -f .env ]]; then
     cp .env.example .env
 fi

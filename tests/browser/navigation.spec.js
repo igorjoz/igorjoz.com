@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test('portfolio links update React without replacing the document or animated shell', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() => localStorage.setItem("cookie-consent", "granted"));
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/pl');
     await page.locator('.menu-toggle').waitFor({ state: 'attached' });

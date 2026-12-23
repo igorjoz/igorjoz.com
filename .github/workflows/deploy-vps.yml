@@ -1,0 +1,81 @@
+name: Deploy portfolio to VPS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-image
+      - id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docker load -i portfolio.tar.gz
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image=ghcr.io/igorjoz/igorjoz.com:sha-$GITHUB_SHA
+          docker tag portfolio:test "$image"
+          docker push "$image" | tee push.log
+          digest=$(awk '/digest: sha256:/ {print $3}' push.log)
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: vps
+    timeout-minutes: 12
+    concurrency: igorjoz-vps
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy tested digest if still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ $head != "$GITHUB_SHA" ]]; then echo 'Superseded by another commit'; exit 0; fi
+          printf '%s' "$GH_TOKEN" | scripts/vps-client.sh "deploy $DIGEST"
+
+  retention:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Keep ten most recent portfolio images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          path=/users/igorjoz/packages/container/igorjoz.com/versions
+          gh api --paginate "$path?per_page=100" --slurp |
+            jq -r 'add | map(select(.metadata.container.tags | length == 1 and (.[0] | test("^sha-[0-9a-f]{40}$")))) | sort_by(.created_at) | reverse | .[10:][] | .id' > old-images
+          while read -r id; do gh api --method DELETE "$path/$id"; done < old-images

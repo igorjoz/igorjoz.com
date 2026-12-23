@@ -17,12 +17,69 @@ After the first build, use `docker compose up` for normal development. Run
 `docker compose up --build` again only after changing Docker dependencies or
 the Dockerfile.
 
-To run the production-style image with compiled frontend assets instead:
+## VPS deployment
+
+The independent Hostinger workflow continues deploying main during migration.
+The VPS workflow calls ci.yml on main. Branch pushes and pull requests run CI
+without VPS access. CI runs PHP, JavaScript and deployment tests, builds the
+tracked source with Docker and runs Playwright against that image. After CI,
+Actions publishes the same image to GHCR as sha-<commit> and deploys by digest.
+A manual run of deploy-vps.yml on main retries the pipeline.
+
+### Host setup
+
+The root-owned /opt/igorjoz contains compose.prod.yaml, a private .env
+(mode 600, APP_KEY only), history and the deployment scripts. Refresh the
+host files explicitly after reviewing infrastructure changes:
 
 ```bash
-docker compose -f compose.prod.yaml up --build
+sudo install -m 644 compose.prod.yaml /opt/igorjoz/
+sudo install -m 755 scripts/{deploy-vps,receive-vps,ssh-vps,cleanup-releases,healthcheck}.sh /opt/igorjoz/
 ```
- 
+
+Never run a blanket Compose up on the live project. The switch script
+selects one service at a time. Blue uses 192.168.48.2 and green 192.168.48.3
+on an internal network. Only the gateway 192.168.48.1 is trusted for proxy
+headers. Both slots share file sessions. Assets are bundled. There is no
+persistent database, upload volume or outbound SMTP.
+
+GitHub environment vps is restricted to main. It holds VPS_HOST, VPS_PORT,
+VPS_USER, VPS_KNOWN_HOSTS and VPS_SSH_KEY. The igorjoz-deploy account uses a
+root-managed authorized_keys entry with restrict,command="/opt/igorjoz/ssh-vps.sh"
+and docker/igorjoz-deploy.sudoers. It has no Docker group membership.
+A short-lived job token with packages read access travels over SSH stdin.
+GHCR must allow the repository to publish, read and manage its own package.
+
+### Switching and recovery
+
+Caddy imports /etc/caddy/igorjoz.caddy once. Before cutover this is the
+loopback preview on port 18443. For public activation, coordinate DNS and
+certificate issuance for both names. Copy the public template from
+docker/igorjoz.caddy preserving the active reverse_proxy address. Validate
+the complete Caddyfile before reloading. Avoid changing Caddy mid-deploy.
+
+```bash
+sudo /opt/igorjoz/healthcheck.sh proxy
+sudo cat /opt/igorjoz/history
+grep reverse_proxy /etc/caddy/igorjoz.caddy
+docker compose -f compose.prod.yaml ps -a
+```
+
+A failed candidate leaves the existing slot active. If proxy checks fail,
+the script restores the previous Caddy configuration. For later regressions,
+run rollback-vps.yml on main or use the following on the host:
+
+```bash
+sudo /opt/igorjoz/deploy-vps.sh rollback
+```
+
+History lists the current release first, followed by up to two previous
+local releases. The initial local version is named bootstrap. Rollback
+swaps the first two entries after successful checks. GHCR retention covers
+the ten newest versions with a single commit tag. Local cleanup targets only
+igorjoz-release tags. A deployment needs at least 3 GiB free before pulling.
+If recovery fails, inspect both running slots and restore the known-good
+upstream before retrying. Hostinger and DNS are independent of VPS rollback.
 
 ## Portfolio and content
 

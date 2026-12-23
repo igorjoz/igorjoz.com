@@ -1,18 +1,52 @@
-services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "8080:80"
+name: igorjoz-prod
+x-runtime: &runtime
     environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
-      APP_URL: http://localhost:8080
+      APP_ENV: production
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
+      APP_DEBUG: "false"
+      APP_URL: https://igorjoz.com
+      TRUST_CADDY: 192.168.48.1
       DB_CONNECTION: sqlite
-      DB_DATABASE: /var/www/html/database/database.sqlite
+      DB_DATABASE: ":memory:"
       LOG_CHANNEL: stderr
       CACHE_DRIVER: file
       SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: "true"
       QUEUE_CONNECTION: sync
+    volumes:
+      - sessions:/var/www/html/storage/framework/sessions
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
     restart: unless-stopped
+
+services:
+  blue:
+    <<: *runtime
+    image: ${BLUE_IMAGE:-igorjoz-release:bootstrap}
+    networks:
+      default:
+        ipv4_address: 192.168.48.2
+  green:
+    <<: *runtime
+    image: ${GREEN_IMAGE:-igorjoz-release:bootstrap}
+    networks:
+      default:
+        ipv4_address: 192.168.48.3
+
+volumes:
+  sessions:
+
+networks:
+  default:
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.168.48.0/29
+          gateway: 192.168.48.1

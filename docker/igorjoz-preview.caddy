@@ -1,0 +1,18 @@
+igorjoz.com:18443 {
+	bind 127.0.0.1
+	tls internal
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-X-Powered-By
+		-Server
+	}
+	reverse_proxy 192.168.48.2:80
+}
+
+www.igorjoz.com:18443 {
+	bind 127.0.0.1
+	tls internal
+	redir https://igorjoz.com{uri} permanent
+}

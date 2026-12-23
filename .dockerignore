@@ -18,3 +18,8 @@ storage/framework/views/*
 npm-debug.log
 .phpunit.result.cache
 
+
+bootstrap/cache/*.php
+database/*.sqlite*
+storage/app/*
+!storage/app/public/
