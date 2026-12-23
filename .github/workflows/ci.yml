@@ -1,0 +1,93 @@
+name: Portfolio CI
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify slot switching and rollback
+        run: tests/deployment/rollback.sh
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, ctype, json, tokenizer, fileinfo, pdo_sqlite
+          coverage: none
+
+      - name: Verify PHP version
+        run: |
+          php -r 'exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 ? 0 : 1);'
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install PHP dependencies for tests
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel test environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run PHP tests
+        run: php artisan test
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Run JavaScript tests
+        run: npm test -- --run
+
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build production image from tracked source
+        run: |
+          git archive HEAD | docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t portfolio:test -
+
+      - name: Exercise production image
+        run: |
+          docker run -d --name portfolio -p 127.0.0.1:8080:80 \
+            -e APP_ENV=production -e APP_DEBUG=false -e APP_URL=http://localhost:8080 \
+            -e "APP_KEY=base64:$(openssl rand -base64 32)" -e LOG_CHANNEL=stderr \
+            -e CACHE_DRIVER=file -e SESSION_DRIVER=file -e QUEUE_CONNECTION=sync portfolio:test
+          curl --retry 12 --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://localhost:8080/pl -o /dev/null
+          scripts/healthcheck.sh ci
+          npm run test:browser -- --timeout=90000
+
+      - if: failure()
+        run: docker logs --tail 50 portfolio || true
+
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: docker save portfolio:test | gzip -1 > /tmp/portfolio.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: portfolio-image
+          path: /tmp/portfolio.tar.gz
+          retention-days: 1

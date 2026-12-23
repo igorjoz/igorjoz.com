@@ -56,6 +56,8 @@ return [
 
     'url' => env('APP_URL', 'http://igorjozefowicz.test'),
 
+    'trust_caddy' => env('TRUST_CADDY', false),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

@@ -33,10 +33,13 @@ for (const locale of ['pl', 'en']) {
                 expect(await checkText(page), path || 'home').toEqual([]);
                 expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), path || 'home').toBe(false);
                 if (!path || path === '/projects/vento') {
-                    const screenshot = page.locator('.project-media img');
-                    await screenshot.scrollIntoViewIfNeeded();
-                    await expect.poll(() => screenshot.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
-                    await expect(screenshot).toHaveAttribute('alt', /.+/);
+                    const images = page.locator('.project-media img');
+                    await expect(images).toHaveCount(path ? 1 : 3);
+                    for (const screenshot of await images.all()) {
+                        await screenshot.scrollIntoViewIfNeeded();
+                        await expect.poll(() => screenshot.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+                        await expect(screenshot).toHaveAttribute('alt', /.+/);
+                    }
                 }
                 const portrait = page.locator('.about-portrait img');
                 await expect(portrait).toHaveCount(!path || path === '/about' ? 1 : 0);
@@ -59,7 +62,7 @@ for (const locale of ['pl', 'en']) {
                 }
                 if (!path) {
                     await expect(page.locator('.site-brand-logo')).toHaveAttribute('src', '/images/logo-igorjoz.svg');
-                    await expect(page.locator('.site-footer > span')).toHaveText(locale === 'pl' ? 'Kod, dane i ciekawość.' : 'Code, data and curiosity.');
+                    await expect(page.locator('.site-footer > span:not(.footer-legal)')).toHaveText(locale === 'pl' ? 'Kod, dane i ciekawość.' : 'Code, data and curiosity.');
                     await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
                     expect((await page.locator('.site-header').boundingBox()).y).toBeLessThan(0);
                     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
@@ -94,8 +97,8 @@ test('server HTML retains the portrait and mobile navigation without JavaScript'
     await page.locator('.server-mobile-menu summary').click();
     await expect(page.locator('.server-mobile-menu nav')).toBeVisible();
     expect(await checkText(page)).toEqual([]);
-    await expect(page.locator('.project-scene')).toHaveCount(2);
-    await expect(page.locator('#selected-work .project-media figcaption')).toHaveText('Publiczny widok sklepu Vento');
+    await expect(page.locator('.project-scene')).toHaveCount(3);
+    await expect(page.locator('#vento .project-media figcaption')).toHaveText('Publiczny widok sklepu Vento');
     await page.locator('.server-mobile-menu a[href="/pl/projects"]').click();
     await expect(page).toHaveURL(/\/pl\/projects$/);
     await expect(page.locator('h1')).toHaveText('Realizacje');

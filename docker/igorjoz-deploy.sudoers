@@ -1,0 +1,1 @@
+igorjoz-deploy ALL=(root) NOPASSWD: /opt/igorjoz/deploy-vps.sh rollback, /opt/igorjoz/receive-vps.sh ""
