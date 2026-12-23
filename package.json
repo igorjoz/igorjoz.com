@@ -41,10 +41,8 @@
         "@fontsource-variable/space-grotesk": "^5.3.0",
         "@fortawesome/fontawesome-free": "^7.1.0",
         "@inertiajs/react": "^2.2.8",
-        "@vitejs/plugin-vue": "^5.2.1",
         "react": "^19.2.0",
-        "react-dom": "^19.2.0",
-        "vue": "^3.5.13"
+        "react-dom": "^19.2.0"
     },
     "repository": {
         "type": "git",
@@ -53,12 +51,12 @@
     "keywords": [
         "igorjozefowicz",
         "igorjoz",
-        "J\u00f3zefowicz",
+        "Józefowicz",
         "personal website",
         "portfolio",
         "blog"
     ],
-    "author": "Igor J\u00f3zefowicz",
+    "author": "Igor Józefowicz",
     "license": "ISC",
     "bugs": {
         "url": "https://github.com/igorjoz/igorjozefowicz/issues"
