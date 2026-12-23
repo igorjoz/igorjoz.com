@@ -471,6 +471,8 @@ a:hover .link-arrow { transform: translate(3px, -3px); }
 .project-maturainformatyka .project-visual, .project-detail-image.project-maturainformatyka { background: #d3ddd5; }
 .project-maturainformatyka .project-visual img { width: 82%; height: 62%; object-fit: cover; object-position: left top; border-radius: 4px; }
 .project-webeter .project-visual img { width: 82%; height: 62%; object-fit: cover; object-position: left top; border-radius: 4px; }
+.project-globemory .project-visual, .project-detail-image.project-globemory { background: #cddbdc; }
+.project-globemory .project-visual img { width: 82%; height: 62%; object-fit: cover; object-position: center; border-radius: 4px; }
 .project-copy h3 { font-size: clamp(3.2rem, 4vw, 4.8rem); line-height: 1.1; margin: 17px 0 22px; }
 .project-copy h3 .link-arrow { font-size: .6em; color: var(--studio-pink); margin-left: 10px; }
 .project-copy > p { font-size: var(--text-body); }

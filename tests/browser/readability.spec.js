@@ -34,7 +34,7 @@ for (const locale of ['pl', 'en']) {
                 expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), path || 'home').toBe(false);
                 if (!path || path === '/projects/vento') {
                     const images = page.locator('.project-media img');
-                    await expect(images).toHaveCount(path ? 1 : 3);
+                    await expect(images).toHaveCount(path ? 1 : 4);
                     for (const screenshot of await images.all()) {
                         await screenshot.scrollIntoViewIfNeeded();
                         await expect.poll(() => screenshot.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
@@ -97,7 +97,7 @@ test('server HTML retains the portrait and mobile navigation without JavaScript'
     await page.locator('.server-mobile-menu summary').click();
     await expect(page.locator('.server-mobile-menu nav')).toBeVisible();
     expect(await checkText(page)).toEqual([]);
-    await expect(page.locator('.project-scene')).toHaveCount(3);
+    await expect(page.locator('.project-scene')).toHaveCount(4);
     await expect(page.locator('#vento .project-media figcaption')).toHaveText('Publiczny widok sklepu Vento');
     await page.locator('.server-mobile-menu a[href="/pl/projects"]').click();
     await expect(page).toHaveURL(/\/pl\/projects$/);
