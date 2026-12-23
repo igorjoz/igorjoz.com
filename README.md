@@ -19,7 +19,13 @@ the Dockerfile.
 
 ## VPS deployment
 
-The independent Hostinger workflow continues deploying main during migration.
+Production runs on the VPS. DNS for igorjoz.com is hosted by Hostinger
+(nameservers ns1/ns2.dns-parking.com; the registrar is Porkbun, whose own DNS
+records are not used): `@` has A 178.32.39.182 and AAAA
+2001:41d0:305:2100::1:aca1, `www` is a CNAME to igorjoz.com, and the MX, SPF,
+DKIM and Google verification records belong to Titan mail. The former Hostinger
+deployment workflow was removed after the cutover on 2026-12-23.
+
 The VPS workflow calls ci.yml on main. Branch pushes and pull requests run CI
 without VPS access. CI runs PHP, JavaScript and deployment tests, builds the
 tracked source with Docker and runs Playwright against that image. After CI,
@@ -52,11 +58,18 @@ GHCR must allow the repository to publish, read and manage its own package.
 
 ### Switching and recovery
 
-Caddy imports /etc/caddy/igorjoz.caddy once. Before cutover this is the
-loopback preview on port 18443. For public activation, coordinate DNS and
-certificate issuance for both names. Copy the public template from
-docker/igorjoz.caddy preserving the active reverse_proxy address. Validate
-the complete Caddyfile before reloading. Avoid changing Caddy mid-deploy.
+Caddy imports /etc/caddy/igorjoz.caddy once. It serves both names publicly
+from the docker/igorjoz.caddy template; Caddy obtains and renews the Let's
+Encrypt certificates automatically. Deployments only rewrite its
+reverse_proxy address. When editing it by hand, preserve the active
+reverse_proxy address, take /opt/igorjoz/deploy.lock, validate the complete
+Caddyfile and then reload. Avoid changing Caddy mid-deploy.
+
+docker/igorjoz-preview.caddy is the loopback preview on port 18443 for a new
+host before DNS points to it; healthcheck.sh proxy detects it automatically.
+A certificate cannot be issued before DNS points to the host, and the preview
+and public blocks cannot coexist for the same names, so activate the public
+template only once authoritative DNS answers with the VPS addresses.
 
 ```bash
 sudo /opt/igorjoz/healthcheck.sh proxy
@@ -79,7 +92,7 @@ swaps the first two entries after successful checks. GHCR retention covers
 the ten newest versions with a single commit tag. Local cleanup targets only
 igorjoz-release tags. A deployment needs at least 3 GiB free before pulling.
 If recovery fails, inspect both running slots and restore the known-good
-upstream before retrying. Hostinger and DNS are independent of VPS rollback.
+upstream before retrying. DNS is independent of VPS rollback.
 
 ## Portfolio and content
 
