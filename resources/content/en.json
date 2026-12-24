@@ -220,6 +220,28 @@
       }
     },
     {
+      "slug": "globemory",
+      "title": "Globemory",
+      "paragraphs": [
+        "Globemory turns visited countries, travel routes and phone photos into a personal atlas on an interactive globe.",
+        "Globemory is my own product: a private travel journal for marking visited countries, recording trips with places and notes, and revisiting memories on a phone or computer. The app is available in Polish and English and is in closed beta, and a public demo shows a fictional atlas.",
+        "I designed and built the whole application: a 3D globe with custom cartography, shaded relief and contour lines, sign-up and sign-in with email confirmation, a journey editor with place search, a wish list of countries to visit and travel statistics by year.",
+        "The browser reads dates and GPS coordinates from photos, including HEIC files, and suggests places and routes from them. Originals reach the server only after the user confirms, and duplicates are detected from file digests. The map runs on MapLibre GL with PMTiles tiles, the backend on Fastify and PostgreSQL, and the code is covered by Vitest and Playwright tests."
+      ],
+      "technologies": "React, TypeScript, MapLibre GL, Fastify, PostgreSQL, Drizzle, Tailwind, Docker",
+      "url": "https://globemory.com/demo",
+      "image": "/images/globemory-home.webp",
+      "imageAlt": "Globemory",
+      "headline": "Globemory — a personal travel atlas on an interactive globe",
+      "screenshot": {
+        "src": "/images/globemory-home.webp",
+        "alt": "The Globemory home page with a shaded 3D globe, the tagline “Every journey leaves a trace” and buttons to create an account or explore the demo",
+        "caption": "The Globemory home page",
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
       "slug": "vento",
       "title": "Vento",
       "paragraphs": [

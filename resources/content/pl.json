@@ -220,6 +220,28 @@
       }
     },
     {
+      "slug": "globemory",
+      "title": "Globemory",
+      "paragraphs": [
+        "Globemory zamienia odwiedzone kraje, trasy podróży i zdjęcia z telefonu w osobisty atlas na interaktywnym globusie.",
+        "Globemory to mój własny produkt: prywatny dziennik podróży, w którym można zaznaczać odwiedzone kraje, zapisywać wyjazdy z miejscami i notatkami oraz wracać do wspomnień na telefonie lub komputerze. Aplikacja działa po polsku i angielsku, jest w zamkniętej becie, a publiczne demo pokazuje fikcyjny atlas.",
+        "Zaprojektowałem i zbudowałem całą aplikację: globus 3D z własną kartografią, rzeźbą terenu i poziomicami, rejestrację i logowanie z potwierdzeniem e-mail, edytor podróży z wyszukiwarką miejsc, listę krajów do odwiedzenia oraz statystyki podróży według lat.",
+        "Przeglądarka odczytuje daty i współrzędne GPS ze zdjęć, w tym z plików HEIC, i na tej podstawie proponuje miejsca i trasy. Oryginały trafiają na serwer dopiero po zatwierdzeniu, a duplikaty są wykrywane na podstawie skrótów plików. Mapa działa na MapLibre GL z kafelkami PMTiles, backend na Fastify i PostgreSQL, a kod pokrywają testy Vitest i Playwright."
+      ],
+      "technologies": "React, TypeScript, MapLibre GL, Fastify, PostgreSQL, Drizzle, Tailwind, Docker",
+      "url": "https://globemory.com/demo",
+      "image": "/images/globemory-home.webp",
+      "imageAlt": "Globemory",
+      "headline": "Globemory — osobisty atlas podróży na interaktywnym globusie",
+      "screenshot": {
+        "src": "/images/globemory-home.webp",
+        "alt": "Strona główna Globemory z cieniowanym globusem 3D, hasłem „Every journey leaves a trace” i przyciskami do rejestracji i wersji demo",
+        "caption": "Strona główna Globemory",
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
       "slug": "vento",
       "title": "Vento",
       "paragraphs": [

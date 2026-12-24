@@ -192,7 +192,7 @@ class SiteController extends Controller
 
     public function sitemap()
     {
-        $paths = ['', '/services', '/services/custom-applications', '/services/ai-integrations', '/projects', '/projects/webeter', '/projects/vento', '/projects/promptlab', '/projects/maturainformatyka', '/projects/forcen', '/projects/larynxai', '/about', '/articles', '/contact', '/privacy'];
+        $paths = ['', '/services', '/services/custom-applications', '/services/ai-integrations', '/projects', '/projects/webeter', '/projects/globemory', '/projects/vento', '/projects/promptlab', '/projects/maturainformatyka', '/projects/forcen', '/projects/larynxai', '/about', '/articles', '/contact', '/privacy'];
         foreach (self::articles('pl') as $article) {
             $paths[] = '/articles/'.$article['slug'];
         }

@@ -32,14 +32,14 @@ class IndexPageTest extends TestCase
         $this->withoutVite();
         foreach (['pl', 'en'] as $locale) {
             $this->get('/'.$locale)->assertOk()
-                ->assertSeeInOrder(['href="#contact"', 'href="#selected-work"', 'id="selected-work"', 'id="webeter"', 'id="vento"', 'id="promptlab"', 'id="problems"', 'id="offerings"', 'id="collaboration"', 'id="testimonial"', 'id="process"', 'id="about"', 'id="larynxai"', 'id="articles"', 'id="contact"'], false)
+                ->assertSeeInOrder(['href="#contact"', 'href="#selected-work"', 'id="selected-work"', 'id="webeter"', 'id="globemory"', 'id="vento"', 'id="promptlab"', 'id="problems"', 'id="offerings"', 'id="collaboration"', 'id="testimonial"', 'id="process"', 'id="about"', 'id="larynxai"', 'id="articles"', 'id="contact"'], false)
                 ->assertDontSee('id="forcen"', false)
                 ->assertDontSee('id="maturainformatyka"', false)
                 ->assertDontSee('class="hero-mark"', false)
                 ->assertDontSee('class="technology-list"', false)
                 ->assertSee('/images/igor-portrait-640.webp', false)
                 ->assertDontSee('/images/sculpture.svg', false)
-                ->assertInertia(fn (Assert $page) => $page->where('presentation.view', 'home')->where('sections.0.kind', 'project')->where('sections.0.id', 'webeter')->where('sections.1.id', 'vento')->where('sections.3.id', 'problems'));
+                ->assertInertia(fn (Assert $page) => $page->where('presentation.view', 'home')->where('sections.0.kind', 'project')->where('sections.0.id', 'webeter')->where('sections.1.id', 'globemory')->where('sections.2.id', 'vento')->where('sections.4.id', 'problems'));
         }
     }
 
@@ -47,7 +47,7 @@ class IndexPageTest extends TestCase
     {
         $this->withoutVite();
         foreach (['pl', 'en'] as $locale) {
-            foreach (['webeter' => ['Google Calendar', 'Data Policy Engine'], 'vento' => ['Algolia', 'Przelewy24'], 'promptlab' => ['IDOR', 'OpenAI Responses API'], 'maturainformatyka' => ['Pyodide', 'sql.js'], 'forcen' => ['Matysart', 'RAG']] as $slug => $details) {
+            foreach (['webeter' => ['Google Calendar', 'Data Policy Engine'], 'globemory' => ['HEIC', 'MapLibre GL'], 'vento' => ['Algolia', 'Przelewy24'], 'promptlab' => ['IDOR', 'OpenAI Responses API'], 'maturainformatyka' => ['Pyodide', 'sql.js'], 'forcen' => ['Matysart', 'RAG']] as $slug => $details) {
                 $this->get("/$locale/projects/$slug")->assertOk()
                     ->assertSeeInOrder($details)
                     ->assertDontSee('id="detail-4"', false)
@@ -85,7 +85,7 @@ class IndexPageTest extends TestCase
     {
         $this->withoutVite();
         foreach (['pl', 'en'] as $locale) {
-            foreach (['services', 'services/custom-applications', 'services/ai-integrations', 'projects', 'projects/webeter', 'projects/vento', 'projects/promptlab', 'projects/maturainformatyka', 'projects/forcen', 'projects/larynxai', 'about', 'contact', 'privacy', 'articles', 'articles/custom-application', 'articles/business-system-integrations'] as $path) {
+            foreach (['services', 'services/custom-applications', 'services/ai-integrations', 'projects', 'projects/webeter', 'projects/globemory', 'projects/vento', 'projects/promptlab', 'projects/maturainformatyka', 'projects/forcen', 'projects/larynxai', 'about', 'contact', 'privacy', 'articles', 'articles/custom-application', 'articles/business-system-integrations'] as $path) {
                 $this->get("/$locale/$path")->assertOk()->assertSee("/$locale/services");
             }
         }
